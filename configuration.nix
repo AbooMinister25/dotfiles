@@ -19,7 +19,7 @@
   ];
 
   services.flatpak.enable = true;
-  
+
   boot = {
     kernelPackages = pkgs.linuxPackages;
     plymouth.enable = true;
@@ -47,7 +47,7 @@
     hostName = "rayyanc-desktop";
     networkmanager.enable = true;
   };
-  
+
   virtualisation.podman = {
     enable = true;
     dockerCompat = true;
@@ -190,6 +190,27 @@
       enable = true;
       capSysNice = true;
       package = pkgs-unstable.gamescope;
+    };
+    nix-ld = {
+      enable = true;
+      libraries = with pkgs; [
+        stdenv.cc.cc.lib
+        libxcb
+        libx11
+        libxcursor
+        libxi
+        libxrandr
+        libxkbcommon
+        libGL
+        vulkan-loader
+        wayland
+        fontconfig
+        freetype
+        glib
+        openssl
+        zlib
+        alsa-lib
+      ];
     };
   };
 
