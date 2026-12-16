@@ -7,7 +7,7 @@
 		userName = "AbooMinister25";
 		delta.enable = true;
 		signing = {
-			key = "~/.ssh/id_ed25525.pub";
+			key = "~/.ssh/id_ed25519.pub";
 			signByDefault = true;
 		};
 		extraConfig = {
