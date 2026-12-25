@@ -132,6 +132,12 @@
       pulse.enable = true;
       jack.enable = true;
     };
+    udev = {
+	packages = with pkgs; [
+		vial
+		qmk
+	];
+    };
   };
 
   programs = {
@@ -290,6 +296,8 @@
     git
     vim
     wget
+    vial
+    qmk
 
     protonup-qt
   ];
