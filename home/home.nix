@@ -80,6 +80,7 @@
     pkgs-unstable.protonplus
     pkgs-unstable.super-productivity
     inputs.self.packages.${pkgs.system}.nuvio-desktop
+    inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.amethyst-mod-manager
     cemu
 
     # Tools

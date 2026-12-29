@@ -83,6 +83,7 @@
     in
     {
       packages.${system} = {
+        amethyst-mod-manager = import ./packages/amethyst-mod-manager.nix { inherit pkgs; };
         nuvio-desktop = import ./packages/nuvio-desktop.nix { inherit pkgs; };
         oblique-cursors = import ./packages/oblique-cursors.nix { inherit pkgs; };
       };

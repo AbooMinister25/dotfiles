@@ -138,6 +138,14 @@
 		qmk
 	];
     };
+    openssh = {
+	enable = true;
+	openFirewall = true;
+	settings = {
+		PermitRootLogin = "no";
+		PasswordAuthentication = true;
+	};
+    };
   };
 
   programs = {
