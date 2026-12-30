@@ -2,7 +2,7 @@
 
 {
   home.file.".config/opencode" = {
-    source = ./dotfiles/opencode;
+    source = ./opencode;
     recursive = true;
   };
 }
