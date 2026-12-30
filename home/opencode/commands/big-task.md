@@ -1,7 +1,7 @@
 ---
 description: Plan, wait for approval, build step by step
 agent: plan
-model: openai/gpt-6.1-sol#high
+model: openai/gpt-6.2-sol#high
 ---
 Task: $ARGUMENTS
 

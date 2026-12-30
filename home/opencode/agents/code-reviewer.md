@@ -1,7 +1,7 @@
 ---
 description: Reviews the current git diff for bugs, security and quality issues
 mode: subagent
-model: openai/gpt-6.1-sol
+model: openai/gpt-6.2-sol
 permissions:
   - { action: edit, resource: "*", effect: deny }
   - { action: edit, resource: ".opencode/review-notes.md", effect: allow }
