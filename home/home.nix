@@ -20,6 +20,7 @@
     ./ssh.nix
     ./mangohud.nix
     ./direnv.nix
+    ./opencode.nix
   ];
 
   home.username = "rayyanc";
