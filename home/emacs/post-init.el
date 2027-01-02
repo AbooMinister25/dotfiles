@@ -240,7 +240,7 @@
       (treemacs-add-and-display-current-project)
       (select-window (get-buffer-window buffer))))
   :commands (project-switch-project project-find-file project-compile
-             project-dired project-eshell project-remember-projects-under
+             project-dired project-remember-projects-under
              project-forget-project)
   :custom
   (project-vc-extra-root-markers '(".project"))
@@ -255,19 +255,27 @@
 
   :hook ((prog-mode . corfu-mode)
          (shell-mode . corfu-mode)
-         (eshell-mode . corfu-mode))
+         (eshell-mode . corfu-mode)
+         (agent-shell-mode . my/agent-shell-corfu)
+         (agent-shell-viewport-edit-mode . my/agent-shell-corfu))
 
   :bind (:map corfu-map
               ("RET" . nil))
 
   :custom
+  (corfu-auto t)
   (read-extended-command-predicate #'command-completion-default-include-p)
   (text-mode-ispell-word-completion nil)
   (tab-always-indent 'complete)
 
+  :init
+  (defun my/agent-shell-corfu ()
+    "Show completion at point while letting Agent Shell trigger / and @."
+    (setq-local corfu-auto nil)
+    (corfu-mode 1))
+
   :config
-  (setq corfu-auto t
-        corfu-auto-delay 0
+  (setq corfu-auto-delay 0
         corfu-auto-prefix 0
         corfu-auto-trigger "."
         corfu-quit-no-match 'separator)
@@ -352,6 +360,14 @@
     "."   '(find-file :which-key "find file")
     ","   '(consult-buffer :which-key "switch buffer")
 
+    "a"   '(:ignore t :which-key "agents")
+    "aa"  '(agent-shell :which-key "open agent")
+    "an"  '(agent-shell-new-shell :which-key "new agent session")
+    "at"  '(agent-shell-toggle :which-key "toggle agent window")
+    "al"  '(agent-shell-list-buffers :which-key "list open sessions")
+    "ac"  '(agent-shell-prompt-compose :which-key "compose prompt")
+    "as"  '(agent-shell-send-dwim :which-key "add context to prompt")
+
     "f"   '(:ignore t :which-key "files")
     "ff"  '(find-file :which-key "find file")
     "fs"  '(save-buffer :which-key "save file")
@@ -370,7 +386,9 @@
     "pc"  '(project-compile :which-key "compile")
     "ps"  '(consult-ripgrep :which-key "search project")
     "pd"  '(project-dired :which-key "project directory")
-    "pe"  '(project-eshell :which-key "project shell")
+    "pe"  '(ghostel-project :which-key "project terminal")
+    "pE"  '(ghostel-project-list-buffers :which-key "pick project terminal")
+    "po"  '(agent-shell :which-key "OpenCode")
     "pa"  '(project-remember-projects-under :which-key "discover projects")
     "pF"  '(project-forget-project :which-key "forget project")
 
@@ -389,7 +407,11 @@
 
     "w"   '(:keymap evil-window-map :which-key "windows")
 
-    "t"   '(:ignore t :which-key "toggle")
+    "t"   '(:ignore t :which-key "terminals / toggles")
+    "tg"  '(ghostel :which-key "open terminal")
+    "tn"  '(ghostel-new :which-key "new terminal")
+    "tl"  '(ghostel-list-buffers :which-key "pick terminal")
+    "tp"  '(spacious-padding-mode :which-key "toggle spacious padding")
     "tt"  '(treemacs :which-key "file tree")
 
     "q"   '(:ignore t :which-key "sessions")
@@ -412,7 +434,36 @@
   (my/local-leader
     :keymaps 'emacs-lisp-mode-map
     "e" '(eval-defun :which-key "evaluate definition")
-    "b" '(eval-buffer :which-key "evaluate buffer")))
+    "b" '(eval-buffer :which-key "evaluate buffer"))
+
+  (my/local-leader
+    :keymaps 'ghostel-mode-map
+    "c" '(ghostel-copy-mode :which-key "copy mode")
+    "s" '(consult-line :which-key "search scrollback")
+    "n" '(ghostel-next-prompt :which-key "next prompt")
+    "p" '(ghostel-previous-prompt :which-key "previous prompt"))
+
+  (my/local-leader
+    :keymaps 'agent-shell-mode-map
+    "m" '(agent-shell-set-session-mode :which-key "choose agent mode")
+    "c" '(agent-shell-cycle-session-mode :which-key "cycle agent mode")
+    "v" '(agent-shell-set-session-model :which-key "choose model")
+    "e" '(agent-shell-set-session-thought-level :which-key "reasoning effort")
+    "o" '(agent-shell-other-buffer :which-key "switch shell / viewport")
+    "i" '(agent-shell-interrupt :which-key "interrupt agent")
+    "p" '(agent-shell-jump-to-latest-permission-button-row :which-key "jump to permission"))
+
+  (my/local-leader
+    :keymaps '(agent-shell-viewport-view-mode-map agent-shell-viewport-edit-mode-map)
+    "m" '(agent-shell-viewport-set-session-mode :which-key "choose agent mode")
+    "c" '(agent-shell-viewport-cycle-session-mode :which-key "cycle agent mode")
+    "v" '(agent-shell-viewport-set-session-model :which-key "choose model")
+    "e" '(agent-shell-viewport-set-session-thought-level :which-key "reasoning effort")
+    "o" '(agent-shell-other-buffer :which-key "switch shell / viewport"))
+
+  (my/local-leader
+    :keymaps 'agent-shell-viewport-view-mode-map
+    "i" '(agent-shell-viewport-interrupt :which-key "interrupt agent")))
 
 ;; matching pairs/delimiter handling
 (use-package elec-pair
@@ -465,6 +516,19 @@
   :config
   (add-to-list 'custom-theme-load-path "~/custom-emacs-config/themes/")
   (load-theme 'doom-gruvbox-material t))
+
+;; Pad the window UI without insetting the tab strip from the frame edges.
+(use-package spacious-padding
+  :hook (after-init . spacious-padding-mode)
+  :config
+  ;; Spacious Padding hides dividers wider than one pixel.
+  (setopt spacious-padding-widths
+          (plist-put (plist-put (copy-sequence spacious-padding-widths)
+                                :internal-border-width 0)
+                     :right-divider-width 1))
+  (custom-theme-set-faces 'user
+                          '(window-divider ((t (:inherit shadow)))))
+  (window-divider-mode 1))
 
 ;; Startup dashboard with recent files, project.el projects, and bookmarks.
 (use-package dashboard
@@ -539,15 +603,32 @@
 
 ;; centaur-tabs (prettier tabs)
 (use-package centaur-tabs
-  :demand 
+  :demand t
+  :custom
+  (centaur-tabs-style "alternate")
+  (centaur-tabs-height 32)
+  (centaur-tabs-icon-type 'nerd-icons)
+  (centaur-tabs-set-icons t)
+  (centaur-tabs-set-modified-marker t)
   :config
-  (centaur-tabs-mode t)
+  (dolist (prefix '("*Messages*" "*Warnings*" "*Async-native-compile-log*"
+                    "*scratch*" "*dashboard*" "*envrc-"))
+    (add-to-list 'centaur-tabs-excluded-prefixes prefix))
+  ;; Apply these exclusions to the tab list, not just to the current buffer's strip.
+  (setq centaur-tabs-buffer-list-function
+        (lambda ()
+          (seq-remove
+           (lambda (buffer)
+             (and (not (buffer-file-name buffer))
+                  (seq-some (lambda (prefix)
+                              (string-prefix-p prefix (buffer-name buffer)))
+                            centaur-tabs-excluded-prefixes)))
+           (centaur-tabs-buffer-list))))
+  ;; Use one background for the tab line and the space beyond the last tab.
+  (setq centaur-tabs-background-color
+        (face-background 'centaur-tabs-unselected nil 'default))
   (centaur-tabs-headline-match)
-  (setq centaur-tabs-style "alternate")
-  (setq centaur-tabs-height 28)
-  (setq centaur-tabs-icon-type 'nerd-icons)
-  (setq centaur-tabs-set-icons t)
-  (setq centaur-tabs-set-modified-marker t)
+  (centaur-tabs-mode 1)
 
   :bind
   ("C-<prior>" . 'centaur-tabs-backward)
@@ -615,3 +696,34 @@
 ;; git handling
 (use-package magit
   :commands (magit-status magit-dispatch))
+
+;; Keep the editor visible when opening terminals or agent sessions.
+(add-to-list 'display-buffer-alist
+             '((derived-mode . ghostel-mode)
+               (display-buffer-reuse-window display-buffer-in-side-window)
+               (side . bottom)
+               (window-height . 0.30)))
+(add-to-list 'display-buffer-alist
+             '((derived-mode agent-shell-mode
+                             agent-shell-viewport-view-mode
+                             agent-shell-viewport-edit-mode)
+               (display-buffer-reuse-window display-buffer-in-side-window)
+               (side . right)
+               (window-width . 0.42)))
+
+;; Keep the native module across Straight package rebuilds.
+(use-package ghostel
+  :commands (ghostel ghostel-new ghostel-list-buffers)
+  :custom
+  (ghostel-module-directory (expand-file-name "ghostel/" user-emacs-directory)))
+
+(use-package evil-ghostel
+  :after (ghostel evil)
+  :hook (ghostel-mode . evil-ghostel-mode))
+
+;; Use the OpenCode v2 executable supplied by the Nix profile.
+(use-package agent-shell
+  :commands (agent-shell agent-shell-send-dwim)
+  :init
+  (setq agent-shell-preferred-agent-config 'opencode
+        agent-shell-opencode-acp-command '("opencode2" "acp")))
